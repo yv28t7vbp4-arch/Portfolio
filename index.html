@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamza Aboumlik — Data & BI Engineer, Freelance</title>
+<meta name="description" content="Hamza Aboumlik — freelance Data & BI Engineer. Dashboards, ETL pipelines, data warehouses, and AI-powered web apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --surface:#111C2E;
+    --surface-2:#17233A;
+    --line: rgba(237,234,224,0.09);
+    --line-strong: rgba(237,234,224,0.16);
+    --gold:#C9A227;
+    --gold-soft: rgba(201,162,39,0.14);
+    --teal:#2F8F82;
+    --teal-soft: rgba(47,143,130,0.14);
+    --text:#EDEAE0;
+    --muted:#93A0B3;
+    --muted-2:#6B7789;
+    --display: 'Fraunces', serif;
+    --body: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(47,143,130,0.10), transparent 45%),
+      radial-gradient(circle at 85% 0%, rgba(201,162,39,0.08), transparent 40%);
+    pointer-events:none;
+    z-index:0;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 32px;}
+  section{position:relative; z-index:1;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(11,18,32,0.78);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .brand{
+    font-family:var(--mono); font-size:14px; letter-spacing:0.06em;
+    color:var(--text);
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand .dot{width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px var(--teal-soft);}
+  .nav-links{display:flex; gap:36px; font-size:14px;}
+  .nav-links a{color:var(--muted); transition:color .2s ease; position:relative;}
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--text);}
+  .nav-cta{
+    font-family:var(--mono); font-size:13px;
+    border:1px solid var(--line-strong);
+    padding:9px 16px; border-radius:999px;
+    color:var(--text);
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .nav-cta:hover, .nav-cta:focus-visible{border-color:var(--gold); background:var(--gold-soft);}
+  .nav-toggle{display:none;}
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  a:focus-visible, button:focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:168px 0 96px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:56px; align-items:center;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--teal);
+    display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--teal);}
+  h1{
+    font-family:var(--display); font-weight:600; font-optical-sizing:auto;
+    font-size:clamp(38px, 5vw, 60px); line-height:1.08; letter-spacing:-0.01em;
+    color:var(--text);
+    margin-bottom:24px;
+  }
+  h1 em{font-style:italic; color:var(--gold); font-weight:500;}
+  .hero p.lead{
+    font-size:18px; color:var(--muted); max-width:46ch; margin-bottom:36px;
+  }
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--mono); font-size:14px; padding:14px 24px; border-radius:10px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn-primary{background:var(--gold); color:#191203; font-weight:500;}
+  .btn-primary:hover{transform:translateY(-2px); background:#DCB438;}
+  .btn-ghost{border:1px solid var(--line-strong); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--teal); background:var(--teal-soft); transform:translateY(-2px);}
+
+  .hero-meta{
+    display:flex; gap:28px; margin-top:44px; flex-wrap:wrap;
+  }
+  .hero-meta div{font-family:var(--mono); font-size:12.5px; color:var(--muted-2);}
+  .hero-meta strong{display:block; font-family:var(--body); font-size:20px; color:var(--text); font-weight:600; margin-bottom:2px;}
+
+  /* Signature: barometer gauge */
+  .gauge-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 26px 24px;
+  }
+  .gauge-card .gc-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:var(--mono); font-size:12px; color:var(--muted-2); letter-spacing:.05em;
+    margin-bottom:18px;
+  }
+  .gauge-card .gc-head span:last-child{color:var(--teal);}
+  .gauge-wrap{position:relative; width:100%; max-width:280px; margin:0 auto;}
+  .gauge-labels{
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:10.5px; color:var(--muted-2);
+    margin-top:2px; padding:0 6px;
+  }
+  .gauge-figure{text-align:center; margin-top:6px;}
+  .gauge-figure .num{font-family:var(--display); font-size:34px; font-weight:600; color:var(--text);}
+  .gauge-figure .cap{font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.04em;}
+  .gc-foot{
+    display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; padding-top:18px; border-top:1px solid var(--line);
+  }
+  .chip{
+    font-family:var(--mono); font-size:11px; color:var(--muted);
+    border:1px solid var(--line); padding:5px 10px; border-radius:999px;
+  }
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr; padding-top:130px;}
+  }
+
+  /* ---------- SECTION HEADS ---------- */
+  .section-head{
+    display:flex; align-items:baseline; gap:16px; margin-bottom:44px;
+  }
+  .section-num{font-family:var(--mono); font-size:13px; color:var(--gold);}
+  .section-head h2{
+    font-family:var(--display); font-weight:600; font-size:clamp(26px,3vw,34px);
+  }
+  .section-head p{color:var(--muted); font-size:15px; margin-top:6px;}
+  section.block{padding:88px 0; border-top:1px solid var(--line);}
+
+  /* ---------- SERVICES ---------- */
+  .services-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+  }
+  .service-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 22px; transition:border-color .2s ease, transform .2s ease;
+  }
+  .service-card:hover{border-color:var(--line-strong); transform:translateY(-4px);}
+  .service-card .si{
+    font-family:var(--mono); font-size:12px; color:var(--muted-2); margin-bottom:16px;
+  }
+  .service-card h3{
+    font-family:var(--display); font-weight:600; font-size:19px; margin-bottom:10px;
+  }
+  .service-card p{font-size:14px; color:var(--muted); margin-bottom:16px;}
+  .service-card ul{list-style:none; display:flex; flex-direction:column; gap:6px;}
+  .service-card li{font-size:12.5px; color:var(--muted-2); font-family:var(--mono);}
+  .service-card li::before{content:"— "; color:var(--teal);}
+
+  @media (max-width:900px){.services-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.services-grid{grid-template-columns:1fr;}}
+
+  /* ---------- FEATURED PROJECT ---------- */
+  .feature{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:44px;
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;
+    position:relative; overflow:hidden;
+  }
+  .feature::after{
+    content:""; position:absolute; top:-40%; right:-15%; width:420px; height:420px;
+    background:radial-gradient(circle, rgba(201,162,39,0.10), transparent 70%);
+    pointer-events:none;
+  }
+  .feature .tag{
+    font-family:var(--mono); font-size:11.5px; color:var(--gold); letter-spacing:.06em;
+    background:var(--gold-soft); display:inline-block; padding:5px 11px; border-radius:999px; margin-bottom:18px;
+  }
+  .feature h3{font-family:var(--display); font-size:clamp(24px,3vw,30px); font-weight:600; margin-bottom:14px;}
+  .feature p{color:var(--muted); font-size:15px; margin-bottom:22px;}
+  .feature .stack{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px;}
+  .feature .links{display:flex; gap:16px; font-family:var(--mono); font-size:13px;}
+  .feature .links a{border-bottom:1px solid var(--line-strong); padding-bottom:2px; transition:border-color .2s ease, color .2s ease;}
+  .feature .links a:hover{border-color:var(--gold); color:var(--gold);}
+
+  .mini-chart{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:22px;
+  }
+  .mini-chart .mc-head{font-family:var(--mono); font-size:11px; color:var(--muted-2); margin-bottom:16px; display:flex; justify-content:space-between;}
+  .bars{display:flex; align-items:flex-end; gap:10px; height:140px;}
+  .bars .bar{flex:1; background:linear-gradient(180deg, var(--teal), rgba(47,143,130,0.25)); border-radius:5px 5px 0 0; position:relative;}
+  .bars .bar.alt{background:linear-gradient(180deg, var(--gold), rgba(201,162,39,0.22));}
+  .bars-labels{display:flex; gap:10px; margin-top:8px;}
+  .bars-labels span{flex:1; text-align:center; font-family:var(--mono); font-size:9.5px; color:var(--muted-2);}
+
+  @media (max-width:860px){
+    .feature{grid-template-columns:1fr; padding:30px;}
+  }
+
+  /* secondary projects */
+  .proj-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px;
+  }
+  .proj-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .proj-card:hover{border-color:var(--line-strong); transform:translateY(-4px);}
+  .proj-card h4{font-family:var(--display); font-size:17px; font-weight:600; margin-bottom:8px;}
+  .proj-card p{font-size:13.5px; color:var(--muted); margin-bottom:14px;}
+  .proj-card .stack{display:flex; flex-wrap:wrap; gap:6px;}
+
+  @media (max-width:860px){.proj-grid{grid-template-columns:1fr;}}
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+  }
+  .skill-col{padding:26px 22px; border-left:1px solid var(--line);}
+  .skill-col:first-child{border-left:none;}
+  .skill-col h4{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:16px;
+  }
+  .skill-col ul{list-style:none; display:flex; flex-direction:column; gap:10px;}
+  .skill-col li{font-size:14px; color:var(--text);}
+  .skill-col li span{display:block; font-size:11.5px; color:var(--muted-2); font-family:var(--mono);}
+
+  @media (max-width:900px){
+    .skills-grid{grid-template-columns:1fr 1fr;}
+    .skill-col:nth-child(3){border-left:none;}
+    .skill-col{border-top:1px solid var(--line);}
+    .skill-col:nth-child(1), .skill-col:nth-child(2){border-top:none;}
+  }
+  @media (max-width:560px){
+    .skills-grid{grid-template-columns:1fr;}
+    .skill-col{border-left:none !important; border-top:1px solid var(--line);}
+    .skill-col:first-child{border-top:none;}
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact{
+    text-align:center; padding:110px 0 100px;
+  }
+  .contact .eyebrow{justify-content:center;}
+  .contact .eyebrow::before{display:none;}
+  .contact h2{
+    font-family:var(--display); font-weight:600; font-size:clamp(32px,5vw,52px);
+    max-width:16ch; margin:0 auto 26px;
+  }
+  .contact h2 em{font-style:italic; color:var(--gold); font-weight:500;}
+  .contact p{color:var(--muted); max-width:44ch; margin:0 auto 36px; font-size:16px;}
+  .contact-row{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+
+  footer{
+    border-top:1px solid var(--line); padding:28px 0;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:12px; color:var(--muted-2);
+    flex-wrap:wrap; gap:10px;
+  }
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="brand"><span class="dot"></span>HAMZA ABOUMLIK</div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="nav-cta" href="mailto:hamzaaboumlik37@gmail.com">Hire me →</a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div>
+      <div class="eyebrow">Data & BI Engineer — open for freelance work</div>
+      <h1>I turn messy data into dashboards, pipelines, and <em>decisions.</em></h1>
+      <p class="lead">Freelance data engineer based in Rabat, Morocco. I design data warehouses, build ETL pipelines, and ship BI dashboards and AI-assisted web apps — remotely, for clients anywhere.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="mailto:hamzaaboumlik37@gmail.com">Start a project</a>
+        <a class="btn btn-ghost" href="#work">See the work</a>
+      </div>
+      <div class="hero-meta">
+        <div><strong>3</strong>internships completed</div>
+        <div><strong>4</strong>shipped projects</div>
+        <div><strong>Remote</strong>from Rabat, GMT+1</div>
+      </div>
+    </div>
+
+    <div class="gauge-card">
+      <div class="gc-head"><span>FEATURED PROJECT</span><span>LIVE DATA</span></div>
+      <div class="mini-chart" style="border:none; background:none; padding:0;">
+        <div class="bars-labels" style="margin-bottom:6px;">
+          <span>PUBLIC</span><span>PRIVATE</span><span>TECH</span><span>FINANCE</span><span>RETAIL</span>
+        </div>
+        <div class="bars">
+          <div class="bar" style="height:52%"></div>
+          <div class="bar alt" style="height:74%"></div>
+          <div class="bar alt" style="height:88%"></div>
+          <div class="bar" style="height:66%"></div>
+          <div class="bar" style="height:44%"></div>
+        </div>
+      </div>
+      <div class="gauge-figure" style="margin-top:20px;">
+        <div class="num">12 sectors</div>
+        <div class="cap">Salary Barometer · Morocco 2026</div>
+      </div>
+      <div class="gc-foot">
+        <span class="chip">React</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">Claude API</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="block" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <h2>What I can build for you</h2>
+          <p>Four services, one goal: get your data working for you.</p>
+        </div>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="si">SERVICE / 01</div>
+          <h3>BI Dashboards</h3>
+          <p>Interactive dashboards that turn raw numbers into decisions your team can actually use.</p>
+          <ul>
+            <li>React + Recharts / Chart.js</li>
+            <li>KPI design & benchmarking</li>
+            <li>Live or static data sources</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="si">SERVICE / 02</div>
+          <h3>Data Warehousing & ETL</h3>
+          <p>Clean, modeled data pipelines — from messy spreadsheets to a warehouse ready for analysis.</p>
+          <ul>
+            <li>Star/constellation schemas</li>
+            <li>Talend Open Studio pipelines</li>
+            <li>SQL / OLAP query design</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="si">SERVICE / 03</div>
+          <h3>Web App Development</h3>
+          <p>Full web apps for internal tools, client platforms, or public-facing products.</p>
+          <ul>
+            <li>Flask / Python backends</li>
+            <li>React front ends</li>
+            <li>Auth, roles, deployment</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="si">SERVICE / 04</div>
+          <h3>AI & Automation</h3>
+          <p>AI-assisted features and workflow automation, from simulators to document generation.</p>
+          <ul>
+            <li>Claude API integration</li>
+            <li>Local LLM setups (Ollama)</li>
+            <li>Report & doc automation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="block" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <h2>Selected work</h2>
+          <p>A flagship platform, and a few projects that show range.</p>
+        </div>
+      </div>
+
+      <div class="feature reveal">
+        <div>
+          <span class="tag">FLAGSHIP PROJECT</span>
+          <h3>Salary Barometer — Morocco 2026</h3>
+          <p>A BI dashboard and AI-powered salary simulator built to bring salary transparency to the Moroccan job market. Built end-to-end: a normalized star-schema data model across 12 sheets, a React dashboard with interactive benchmarking, sector comparisons, and a corrected regional map fixing Morocco's administrative division mismatch.</p>
+          <div class="stack">
+            <span class="chip">React 18</span>
+            <span class="chip">Node.js / Express</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">Recharts</span>
+            <span class="chip">TailwindCSS</span>
+            <span class="chip">Claude API</span>
+          </div>
+          <div class="links">
+            <a href="https://github.com/yv28t7vbp4-arch" target="_blank" rel="noopener">GitHub profile ↗</a>
+          </div>
+        </div>
+        <div class="mini-chart">
+          <div class="mc-head"><span>BENCHMARK TOOL</span><span>PERCENTILE VIEW</span></div>
+          <div class="bars">
+            <div class="bar" style="height:30%"></div>
+            <div class="bar" style="height:48%"></div>
+            <div class="bar alt" style="height:70%"></div>
+            <div class="bar alt" style="height:92%"></div>
+            <div class="bar" style="height:58%"></div>
+            <div class="bar" style="height:38%"></div>
+          </div>
+          <div class="bars-labels">
+            <span>P10</span><span>P25</span><span>P50</span><span>P75</span><span>P90</span><span>MAX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-grid">
+        <div class="proj-card reveal">
+          <h4>Data Warehouse & ETL — Job Market Analysis</h4>
+          <p>Dimensional star-schema model built from LinkedIn employment data, with a full Talend ETL pipeline and analytical SQL dashboards.</p>
+          <div class="stack">
+            <span class="chip">Talend</span><span class="chip">PostgreSQL</span><span class="chip">Excel</span>
+          </div>
+        </div>
+        <div class="proj-card reveal">
+          <h4>Conway's Game of Life — Distributed Simulation</h4>
+          <p>Real-time cellular simulation with Redis-backed state persistence, letting generations be saved, reloaded, and analyzed.</p>
+          <div class="stack">
+            <span class="chip">Python</span><span class="chip">Redis</span><span class="chip">Simulation</span>
+          </div>
+        </div>
+        <div class="proj-card reveal">
+          <h4>Medical Queue Management System</h4>
+          <p>A patient queueing system built on linked lists and queues in C, optimizing patient order and wait handling.</p>
+          <div class="stack">
+            <span class="chip">C</span><span class="chip">Data structures</span><span class="chip">Dev-C++</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="block" id="skills">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <h2>Tools & technologies</h2>
+          <p>What I reach for, grouped by the job it does.</p>
+        </div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-col">
+          <h4>Data & Big Data</h4>
+          <ul>
+            <li>Data Warehouse / ETL</li>
+            <li>Talend Open Studio</li>
+            <li>Advanced SQL / OLAP</li>
+            <li>NoSQL & distributed DBs</li>
+          </ul>
+        </div>
+        <div class="skill-col">
+          <h4>AI & Machine Learning</h4>
+          <ul>
+            <li>Machine Learning</li>
+            <li>Deep Learning</li>
+            <li>NLP fundamentals</li>
+            <li>Scikit-learn / Pandas</li>
+          </ul>
+        </div>
+        <div class="skill-col">
+          <h4>Development</h4>
+          <ul>
+            <li>Python / Flask</li>
+            <li>React / Node.js</li>
+            <li>Java · PHP · C</li>
+            <li>Docker & Kubernetes</li>
+          </ul>
+        </div>
+        <div class="skill-col">
+          <h4>Databases</h4>
+          <ul>
+            <li>MySQL / PostgreSQL</li>
+            <li>MongoDB / Oracle</li>
+            <li>SQL Server / ODBC</li>
+            <li>Redis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="eyebrow">Let's work together</div>
+      <h2>Have data that needs a <em>dashboard,</em> a pipeline, or a home?</h2>
+      <p>I take on freelance and contract projects — dashboards, data pipelines, and web apps. Tell me what you're building and I'll reply within a day.</p>
+      <div class="contact-row">
+        <a class="btn btn-primary" href="mailto:hamzaaboumlik37@gmail.com">hamzaaboumlik37@gmail.com</a>
+        <a class="btn btn-ghost" href="https://github.com/yv28t7vbp4-arch" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <span>© 2026 Hamza Aboumlik · Rabat, Morocco</span>
+    <span>Built with data, shipped with care.</span>
+  </footer>
+</main>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal, .service-card, .skill-col');
+  revealEls.forEach(el => el.classList.add('reveal'));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
