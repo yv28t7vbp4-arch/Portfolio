@@ -1,79 +1,49 @@
-/* Hamza Aboumlik, portfolio. Plain JavaScript, no dependencies. The 3D scene lives in scene.js. */
+/* Hamza Aboumlik, portfolio. Plain JavaScript, no dependencies. The goat lives in goat.js, the mountain in scene.js. */
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches, hover = matchMedia('(hover: hover)').matches, phone = matchMedia('(max-width: 900px)').matches;
+const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 900px)').matches;
 const fr = () => root.dataset.l === 'fr', nb = s => s.replace(/ ([?!:;»])/g, '\u00a0$1'), say = (en, f) => fr() ? nb(f) : en, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const onLang = [], onLook = [];
-if (!still) root.classList.add('anim');
+const onLang = [], onLook = [], MAIL = 'hamzaaboumlik37@gmail.com';
 
 /* ---------- language ---------- */
 function setLang(l) {
   root.dataset.l = l; root.lang = l; try { localStorage.setItem('lang', l); } catch {}
   $$('img[data-fr]').forEach(i => { i.dataset.en ??= i.alt; i.alt = i.dataset[l]; });
-  $$('.lang').forEach(b => { b.textContent = l === 'fr' ? 'English' : 'Français'; b.lang = ''; });
+  $$('.lang').forEach(b => { b.textContent = l === 'fr' ? 'English' : 'Français'; b.lang = l === 'fr' ? 'en' : 'fr'; });
   $$('option[data-fr]').forEach(o => { o.dataset.en ??= o.textContent; o.textContent = o.dataset[l]; });
   onLang.forEach(f => f());
 }
-$$('.lang').forEach(b => b.addEventListener('click', () => { const go = () => setLang(fr() ? 'en' : 'fr'); if (document.startViewTransition && !still) { root.dataset.vt = 'soft'; const v = document.startViewTransition(go), none = () => {}; v.ready.catch(none); v.finished.catch(none).finally(() => delete root.dataset.vt); } else go(); }));
+$$('.lang').forEach(b => b.addEventListener('click', () => setLang(fr() ? 'en' : 'fr')));
 
-/* ---------- lighting: five looks, spreading from where you clicked ---------- */
-const BAR = { blackout: '#020204', studio: '#1a2046', gold: '#0a0603', blueprint: '#0a2f8c', daylight: '#dfe5f3' }, NAME = { blackout: ['Blackout', 'Blackout'], studio: ['Studio', 'Studio'], gold: ['Gold', 'Or'], blueprint: ['Blueprint', 'Plan'], daylight: ['Daylight', 'Plein jour'] };
-let last = [innerWidth / 2, 60]; addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; }, { passive: true });
-function setLook(n, x, y) {
-  if (!BAR[n]) n = 'blackout'; root.dataset.look = n; try { localStorage.setItem('look', n); } catch {}
-  $$('input[name=look]').forEach(r => { r.checked = r.value === n; }); $$('.look .sw').forEach(s => { s.className = 'sw ' + n; }); $('meta[name=theme-color]').content = BAR[n];
-  if (x != null) window.blocks?.look(n, x, y); onLook.forEach(f => f(n));
+/* ---------- the sky: a whole day, paper, or night ---------- */
+function setLook(n) {
+  if (!['day', 'paper', 'night'].includes(n)) n = 'day'; root.dataset.look = n; try { localStorage.setItem('sky', n); } catch {}
+  $$('input[name=look]').forEach(r => { r.checked = r.value === n; }); window.goat?.restyle(); onLook.forEach(f => f(n)); tint();
 }
-$$('input[name=look]').forEach(r => r.addEventListener('change', e => { const b = r.nextElementSibling.getBoundingClientRect(), near = Math.hypot(last[0] - b.x, last[1] - b.y) < 460; setLook(r.value, ...(near ? last : [b.x + 38, b.y + 27])); }));
-
+$$('input[name=look]').forEach(r => r.addEventListener('change', () => setLook(r.value)));
 $('#menu')?.addEventListener('click', e => { if (e.target.closest('a')) e.currentTarget.hidePopover(); });
 
-/* ---------- headlines, cut into letters ---------- */
-const live = new Set(), heads = [];
-function cut(h) {
-  for (const s of h.children.length ? [...h.children] : [h]) {
-    if (!s.getClientRects().length) continue; const t = s.dataset.t ??= s.textContent.trim(), w = s.clientWidth || h.clientWidth; if (s.w === w && s.done === t) continue;
-    s.textContent = ''; const words = t.split(/ (?![?!:;»])/).map(x => { const e = el('span', '', x); e.style.display = 'inline-block'; e.style.whiteSpace = 'pre'; return e; }); words.forEach((e, i) => { if (i) s.append(' '); s.append(e); });
-    const lines = []; let top = null; words.forEach(e => { if (top === null || Math.abs(e.offsetTop - top) > 6) { lines.push([]); top = e.offsetTop; } lines.at(-1).push(e.textContent); });
-    s.textContent = ''; const box = el('span'); box.setAttribute('aria-hidden', 'true'); let n = 0; h.lines = h.lines || new Map(); const all = [];
-    for (const l of lines) { const ln = el('span', 'ln'), row = []; for (const c of l.join(' ')) { if (c === ' ' || c === '\u00a0') { ln.append(c); continue; } const i = el('i', '', c); i.style.setProperty('--n', Math.round(Math.random() * 260 + n++ * 9)); i.style.setProperty('--r', (Math.random() * 50 - 25).toFixed() + 'deg'); ln.append(i); row.push(i); } box.append(ln); all.push(row); }
-    s.append(el('span', 'sr', t), box); s.w = s.clientWidth || h.clientWidth; s.done = t; s.rows = all; h.rows = all; h.spots = null;
-  }
-}
-const recut = () => heads.forEach(cut);
-const watchHead = new IntersectionObserver(l => l.forEach(e => { const h = e.target; if (e.isIntersecting) { live.add(h); h.classList.add('on'); } else live.delete(h); }), { rootMargin: '-6% 0px -10%' });
-function startHeads() { $$('.card h1,.card h2,.band h2,.next h2,.mini h2').forEach(h => { h.classList.add('cut'); heads.push(h); cut(h); watchHead.observe(h); }); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(recut, 160); }); addEventListener('view', recut); onLang.push(recut); }
-/* the letters near the pointer widen, the others give them the room */
-let mx = -999, my = -999, busy = false; const pool = $('#pool');
-function lean() {
-  busy = false; pool.style.transform = `translate(${mx}px,${my}px)`;
-  for (const h of live) {
-    if (!h.rows) continue; const b = h.getBoundingClientRect(); if (!b.width) continue; const near = mx > b.x - 260 && mx < b.right + 260 && my > b.y - 220 && my < b.bottom + 220; if (!near && !h.bent) continue; h.bent = near;
-    h.spots ??= h.rows.map(r => r.map(i => { const q = i.getBoundingClientRect(); return [q.x + q.width / 2 - b.x, q.y + q.height / 2 - b.y, q.width]; }));
-    const R = Math.max(70, b.height / h.rows.length * 1.5);
-    h.rows.forEach((r, k) => { let sw = 0, sg = 0; const g = r.map((_, i) => { const [x, y, w] = h.spots[k][i], dx = mx - b.x - x, dy = my - b.y - y, v = near ? Math.exp(-(dx * dx + dy * dy * 1.6) / (2 * R * R)) : 0; sw += w; sg += w * v; return v; }), m = sg / (sw || 1); r.forEach((i, j) => { i.style.fontStretch = near ? clamp(118 + 78 * (g[j] - m), 62, 150).toFixed(1) + '%' : ''; i.style.setProperty('--l', near ? g[j].toFixed(2) : 0); }); });
-  }
-}
-if (hover) { addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; pool.classList.add('on'); if (!busy) { busy = true; requestAnimationFrame(lean); } }, { passive: true }); document.addEventListener('pointerleave', () => { pool.classList.remove('on'); mx = my = -9999; requestAnimationFrame(lean); }); if (still) pool.remove(); }
-
-/* ---------- things that start when they come into view ---------- */
-const seen = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; const t = e.target; t.classList.add(t.classList.contains('card') ? 'on' : 'seen'); seen.unobserve(t); $$('[data-to]', t).forEach(d => { d.v = 0; glide(d, +d.dataset.to, v => Math.round(v), 1100); }); }), { threshold: .2 });
-$$('.flow').forEach(f => { [...f.children].forEach((li, i) => li.style.setProperty('--i', i - 1)); if (f.firstElementChild) f.firstElementChild.style.animation = 'none'; seen.observe(f); }); $$('.card').forEach(c => seen.observe(c));
 /* numbers glide to their new value */
 function glide(e, to, fmt, ms = 420) { const from = e.v ?? to, t0 = performance.now(); e.v = to; cancelAnimationFrame(e.raf); if (still || from === to) { e.textContent = fmt(to); return; } const f = t => { const k = Math.min(1, (t - t0) / ms), q = 1 - (1 - k) ** 3; e.textContent = fmt(from + (to - from) * q); if (k < 1) e.raf = requestAnimationFrame(f); }; e.raf = requestAnimationFrame(f); }
+const seen = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); $$('[data-to]', e.target).forEach(d => { d.v = 0; glide(d, +d.dataset.to, v => Math.round(v), 1100); }); }), { threshold: .3 }); $$('.nums').forEach(n => seen.observe(n));
 
-/* ---------- pinned sections: scrolling plays the scene and moves through the steps ---------- */
-const pins = $$('.pin').map(e => ({ e, items: $$('.run li', e), at: (e.dataset.at || '').split(',').filter(Boolean).map(Number), k: -1 })), low = $('.hero .low'), flat = () => still || root.classList.contains('no3d');
-pins.forEach(p => p.items.forEach((li, i) => $('button', li).addEventListener('click', () => { if (flat()) return; const b = p.e.getBoundingClientRect(), a = i ? p.at[i - 1] : 0, z = p.at[i] ?? 1; scrollTo({ top: scrollY + b.top + (b.height - innerHeight) * (a + (z - a) * .45), behavior: 'smooth' }); })));
-const marks = $$('.rail a').map(a => [a, $(a.getAttribute('href'))]); let here = null, due = false;
+/* ---------- pinned sections: scrolling plays the set and moves through the steps ---------- */
+const pins = $$('.pin').map(e => ({ e, items: $$('.run li', e), at: (e.dataset.at || '').split(',').filter(Boolean).map(Number), k: -1 })), flat = () => still || root.classList.contains('no3d'), big = $('#big'), low = $('.hero .low');
+pins.forEach(p => { if (p.e.dataset.up != null) p.items.reverse(); p.items.forEach((li, i) => $('button', li).addEventListener('click', () => { if (flat()) return; const b = p.e.getBoundingClientRect(), a = i ? p.at[i - 1] : 0, z = p.at[i] ?? 1; scrollTo({ top: scrollY + b.top + (b.height - innerHeight) * (a + (z - a) * .6), behavior: 'smooth' }); })); });
+/* the climb goes from Rabat, at sea level, to the top of Toubkal */
+const alt = $('.alt'), stages = $$('[data-stage]'), TOP = 4167; let due = false, bar = '';
+function tint() { $('.nav').classList.toggle('over', $$('.card>*,.solid,.band').some(e => { const b = e.getBoundingClientRect(); return b.height && b.top < 60 && b.bottom > 6; })); const mid = document.elementsFromPoint(innerWidth / 2, 40).map(e => e.closest('[data-stage],.solid,.band')).find(Boolean) || stages[0]; if (!mid) return; const c = getComputedStyle(mid), sky = c.getPropertyValue('--sky').trim(), ink = c.getPropertyValue('--ink').trim(); if (bar !== sky + ink) { bar = sky + ink; $('meta[name=theme-color]').content = sky; const n = $('.nav'); n.style.setProperty('--ink', ink); n.style.setProperty('--sky', sky); if (alt) { const s = getComputedStyle(document.elementsFromPoint(innerWidth - 30, innerHeight / 2).map(e => e.closest('[data-stage],.solid,.band')).find(Boolean) || mid); alt.style.setProperty('--ink', s.getPropertyValue('--ink')); alt.style.setProperty('--sky', s.getPropertyValue('--sky')); } } }
 function track() {
   due = false; const vh = innerHeight;
-  for (const p of pins) { const b = p.e.getBoundingClientRect(); if (!b.height) continue; const q = flat() ? 0 : clamp(-b.top / Math.max(1, b.height - vh), 0, 1); if (p.e.classList.contains('hero')) { if (p.q !== q) { low.style.setProperty('--p', p.q = q); low.inert = q > .2; } continue; } let k = p.at.findIndex(a => q < a); if (k < 0) k = p.at.length; if (k !== p.k) { p.k = k; p.e.dataset.step = k; p.items.forEach((li, i) => { li.classList.toggle('now', i === k); if (i === k) $('button', li).setAttribute('aria-current', 'step'); else $('button', li).removeAttribute('aria-current'); }); } }
-  let now = null; for (const [a, s] of marks) if (s && s.getBoundingClientRect().top < vh * .5) now = a; if (now !== here) { here?.removeAttribute('aria-current'); now?.setAttribute('aria-current', 'true'); here = now; }
+  for (const p of pins) { const b = p.e.getBoundingClientRect(); if (!b.height) continue; const q = flat() ? 0 : clamp(-b.top / Math.max(1, b.height - vh), 0, 1);
+    if (p.e.classList.contains('hero')) { if (p.q !== q) { p.q = q; low.style.setProperty('--p', q); low.inert = q > .22; } big.style.transform = flat() ? `translateY(${b.top}px)` : `translateY(${-q * 85}vh)`; big.style.visibility = q >= 1 || b.bottom < 0 ? 'hidden' : ''; continue; }
+    let k = p.at.findIndex(a => q < a); if (k < 0) k = p.at.length; if (k !== p.k) { p.k = k; p.e.dataset.step = k; p.items.forEach((li, i) => { li.classList.toggle('now', i === k); li.classList.toggle('past', i < k); if (i === k) $('button', li).setAttribute('aria-current', 'step'); else $('button', li).removeAttribute('aria-current'); }); } }
+  if (alt) { const q = clamp(scrollY / Math.max(1, root.scrollHeight - vh), 0, 1); alt.style.setProperty('--q', q); $('b', alt).textContent = Math.round(q * TOP).toLocaleString(fr() ? 'fr-FR' : 'en-GB') + ' m'; }
+  tint();
 }
 const ask = () => { if (!due) { due = true; requestAnimationFrame(track); } };
-addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('view', track); track();
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('view', track); onLang.push(() => ask());
 
 /* ---------- Game of Life, on a grid that wraps around ---------- */
 function step(g, R, C) {
@@ -264,31 +234,39 @@ if ($('#mini')) {
   onLang.push(show);
 }
 
-/* ---------- hero desk: ego, your own word, and the button nobody can resist ---------- */
-const desk = $('.desk'); let company = ''; try { company = sessionStorage.getItem('company') || ''; } catch {}
-if (desk) {
-  const out = $('.say span'), flip = $('.flip'), EGO = { modest: [['I CAN', 'HELP'], ['Fine. I’ll behave.', 'D’accord. Je me tiens bien.'], { front: 8, side: 2 }], honest: [null, ['This is the accurate setting.', 'C’est le réglage exact.']], max: [['YOU’RE', 'WELCOME'], ['You turned the dial, not me.', 'C’est vous qui avez tourné le bouton.'], { front: 6, side: 7, crowned: true }] };
-  const SLOGAN = phone ? ['I MAKE', 'IT', 'HAPPEN'] : ['I MAKE IT', 'HAPPEN'], LIGHT = { blackout: [hover ? 'The lights are off. You’re holding the lamp.' : 'Lights off. Your finger is the lamp.', hover ? 'Lumières éteintes. C’est vous qui tenez la lampe.' : 'Votre doigt est la lampe.'], studio: ['Lights on. Nothing to hide.', 'Lumières allumées. Rien à cacher.'], gold: ['Subtle, I know.', 'Discret, je sais.'], blueprint: ['This is how I see everything.', 'Voilà comment je vois les choses.'], daylight: ['Suit and tie. I can do that too.', 'Costume-cravate. Je sais faire aussi.'] };
-  let line = null, smashed = false; const tell = p => { line = p; out.textContent = p ? say(...p) : ''; flip.hidden = p !== LIGHT[root.dataset.look]; flip.textContent = root.dataset.look === 'blackout' ? say('Turn them on', 'Rallumer') : say('Turn them off', 'Tout éteindre'); };
-  onLang.push(() => tell(line)); onLook.push(n => tell(LIGHT[n])); flip.onclick = () => { const b = flip.getBoundingClientRect(); setLook(root.dataset.look === 'blackout' ? 'studio' : 'blackout', b.x + b.width / 2, b.y + b.height / 2); };
-  $$('input[name=ego]').forEach(r => r.addEventListener('change', () => { const [w, l, style] = EGO[r.value]; window.blocks?.write(w || SLOGAN, style); tell(l); }));
-  const field = $('#yours'), ph = () => { field.placeholder = say('Type your company', 'Votre entreprise'); }; ph(); onLang.push(ph);
-  $('form', desk).addEventListener('submit', e => { e.preventDefault(); field.blur(); if (window.blocks?.write(field.value, { front: 0, side: 3 })) { company = field.value.trim(); try { sessionStorage.setItem('company', company); } catch {} wear(); $$('input[name=ego]').forEach(r => { r.checked = false; }); tell(['Looks better already. Now imagine the product.', 'Ça a déjà plus d’allure. Imaginez le produit.']); } else tell(['Give me a word first.', 'Donnez-moi d’abord un mot.']); });
-  const smash = () => { if (!window.blocks || still) return; smashed = true; window.blocks.smash(); tell(['Oh no.', 'Oh non.']); };
-  $('#smash').addEventListener('click', smash); if (still) $('#smash').hidden = true;
-  $('.hero .hold').addEventListener('click', e => { if (e.target === e.currentTarget && scrollY < innerHeight * .3) smash(); });
-  root.addEventListener('rebuilt', () => { if (smashed) { smashed = false; tell(['Told you. I make it happen.', 'Je vous l’avais dit. I make it happen.']); } });
+/* ---------- hero: the words behind the goat, the ego, and the headbutt ---------- */
+if (big) {
+  const WORDS = { low: ['I CAN', 'HELP'], mid: ['I MAKE IT', 'HAPPEN'], max: ['G.O.A.T.'] }; let now = 'mid', gone = false;
+  function write(words) {
+    big.textContent = ''; words.forEach(w => { const l = el('span', 'l'); [...w].forEach(c => l.append(el('i', '', c === ' ' ? '\u00a0' : c))); big.append(l); }); fit();
+  }
+  /* every line is as wide as the page */
+  function fit() { const w = innerWidth, h = innerHeight, room = w > 900 ? h - Math.max(20, h * .045) - low.offsetHeight - big.offsetTop - 14 : h * .40, ls = $$('.l', big); let sum = 0; const s = ls.map(l => { l.style.fontSize = '100px'; const k = Math.min((w - 2 * Math.max(12, w * .022)) / l.getBoundingClientRect().width, 6); sum += k * 84; return k; }), q = Math.min(1, Math.max(120, room) / sum); ls.forEach((l, i) => { l.style.fontSize = s[i] * 100 * q + 'px'; }); }
+  addEventListener('resize', fit); onLang.push(fit); document.fonts.load('60px "Dela Gothic One"', 'IMAKETHPN').finally(() => write(WORDS[now]));
+  const dial = $('#ego'), line = $('.say'), LINES = { low: ['Fine. I’ll behave.', 'D’accord. Je me tiens bien.'], mid: ['This is the accurate setting.', 'C’est le réglage exact.'], max: ['You turned the dial, not me.', 'C’est vous qui avez tourné le bouton.'] }; let said = null;
+  const tell = p => { said = p; line.textContent = p ? say(...p) : ''; }; onLang.push(() => tell(said));
+  dial.addEventListener('input', () => { const v = dial.value / 100; window.goat?.ego(v); const k = v < .22 ? 'low' : v > .8 ? 'max' : 'mid'; dial.setAttribute('aria-valuetext', say(...LINES[k])); if (k !== now) { now = k; write(WORDS[k]); } tell(LINES[k]); });
+  const hit = () => {
+    if (gone || !window.goat || still) return; gone = true; tell(['Oh no.', 'Oh non.']);
+    window.goat.butt(() => {
+      const ls = $$('i', big), H = innerHeight, x0 = innerWidth * .62, y0 = H * .4;
+      ls.forEach(i => { const b = i.getBoundingClientRect(), dx = b.x + b.width / 2 - x0, dy = b.y + b.height / 2 - y0, d = Math.hypot(dx, dy) + 80, f = 900 / d, vx = dx / d * 520 * (.6 + f * .4) + (Math.random() - .5) * 160, vy = -260 - Math.random() * 380 * f, r = (Math.random() - .5) * 260, T = 1500, n = 24, k = []; for (let j = 0; j <= n; j++) { const t = j / n * 1.5; k.push({ transform: `translate(${vx * t * 1.6}px,${vy * t * 1.7 + 1250 * t * t}px) rotate(${r * t}deg)` }); } i.animate(k, { duration: T, easing: 'linear', fill: 'forwards' }); });
+      setTimeout(() => { $$('i', big).forEach((i, n) => { i.getAnimations().forEach(a => a.cancel()); i.animate([{ transform: 'translateY(-130vh) rotate(' + (Math.random() * 40 - 20) + 'deg)' }, { transform: 'none' }], { duration: 620, delay: n * 45, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'backwards' }); }); tell(['Told you. I make it happen.', 'Je vous l’avais dit. I make it happen.']); setTimeout(() => { gone = false; }, 1200); }, 1900);
+    });
+  };
+  $('#butt').addEventListener('click', hit); if (still) $('#butt').hidden = true;
 }
-/* the crown at the end goes to whoever typed their name at the start */
-function wear() {
-  $$('.wear').forEach(h => { const [en, f] = h.children, a = company ? `Fine, ${company}. You can wear it.` : 'Fine. You can wear it.', b = company ? `D’accord, ${company}. Portez-la.` : 'D’accord. Portez-la.'; en.dataset.t = a; f.dataset.t = b; if (h.classList.contains('cut')) cut(h); else { en.textContent = a; f.textContent = b; } });
-  const href = 'mailto:hamzaaboumlik37@gmail.com' + (company ? '?subject=' + encodeURIComponent(say('A project for ', 'Un projet pour ') + company) : ''); $$('.write').forEach(a => { a.href = href; }); if (window.blocks) window.blocks.client(company); else root.dataset.client = company;
+
+/* ---------- the summit: say who you are ---------- */
+let company = ''; try { company = sessionStorage.getItem('company') || ''; } catch {}
+function name() {
+  $$('.steeper').forEach(h => { const [en, f] = h.children; en.textContent = company ? `${company}, got something steeper?` : 'Got something steeper?'; f.textContent = company ? `${company}, vous avez plus raide\u00a0?` : 'Vous avez plus raide\u00a0?'; });
+  const href = `mailto:${MAIL}` + (company ? '?subject=' + encodeURIComponent(say('A project for ', 'Un projet pour ') + company) : ''); $$('.write').forEach(a => { a.href = href; });
 }
-onLang.push(wear);
+$$('.whois').forEach(f => { f.value = company; f.addEventListener('input', () => { company = f.value.trim(); try { sessionStorage.setItem('company', company); } catch {} name(); }); }); onLang.push(name);
 
 /* ---------- copy email ---------- */
-$$('.copy').forEach(b => b.addEventListener('click', async () => { const s = $('.said', b.parentElement); try { await navigator.clipboard.writeText('hamzaaboumlik37@gmail.com'); s.textContent = say('Address copied.', 'Adresse copiée.'); } catch { s.textContent = say('Copy it from the line above.', 'Copiez-la depuis la ligne ci-dessus.'); } }));
+$$('.copy').forEach(b => b.addEventListener('click', async () => { const s = $('.said', b.parentElement); try { await navigator.clipboard.writeText(MAIL); s.textContent = say('Address copied.', 'Adresse copiée.'); } catch { s.textContent = say('Copy it from the line above.', 'Copiez-la depuis la ligne ci-dessus.'); } }));
 
-setLook(root.dataset.look || 'blackout'); setLang(root.dataset.l || 'en');
-document.fonts.load('850 60px Anybody').finally(() => { startHeads(); track(); });
+setLook(root.dataset.look); setLang(root.dataset.l || 'en'); track();
 }
