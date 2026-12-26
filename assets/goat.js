@@ -1,11 +1,11 @@
 /* The goat. An original model: mesh, skeleton and fur fields come from goat.bin, everything that moves is here.
    Units: 1 = height at the withers. x is forward, y is up, z is the goat's left. */
-import * as T from './vendor/three.js';
+import * as T from './vendor/three-r188.js';
 
 const S = 1.5, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 let DATA;
 export async function load(base = 'assets/') {
-  const [meta, buf] = await Promise.all([fetch(base + 'goat.json').then(r => r.json()), fetch(base + 'goat.bin').then(r => r.arrayBuffer())]);
+  const [meta, buf] = await Promise.all([fetch(base + 'goat.json?v=7').then(r => r.json()), fetch(base + 'goat.bin?v=7').then(r => r.arrayBuffer())]);
   const read = m => ({ n: m.verts, pos: new Int16Array(buf, m.pos, m.verts * 3), nor: new Int8Array(buf, m.nor, m.verts * 3), comb: new Int8Array(buf, m.comb, m.verts * 3), fur: new Uint8Array(buf, m.fur, m.verts), shade: new Uint8Array(buf, m.shade, m.verts), ao: new Uint8Array(buf, m.ao, m.verts), mark: new Uint8Array(buf, m.mark, m.verts), si: new Uint8Array(buf, m.si, m.verts * 4), sw: new Uint8Array(buf, m.sw, m.verts * 4), idx: new Uint16Array(buf, m.idx, m.tris * 3) });
   DATA = { hi: read(meta.hi), lo: read(meta.lo), bones: meta.bones, head: meta.head };
   DATA.at = Object.fromEntries(meta.bones.map(b => [b[0], b[2]])); DATA.kid = kidBones(); kidMesh(DATA.hi); kidMesh(DATA.lo);

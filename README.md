@@ -27,6 +27,8 @@ To preview it locally, run `python -m http.server` in this folder and open http:
 
 Each text appears twice in the HTML, once with `lang="en"` and once with `lang="fr"`. Change both.
 
+When you change a file in `assets/`, raise the `?v=` number in the HTML pages and at the top of `scene.js` and `goat.js`. Otherwise returning visitors may get a mix of old and new files.
+
 To change a colour, edit the `[data-stage=...]` lines at the top of `site.css`. `--sky` is the background, `--disc` the sun or moon, `--goat` the silhouette.
 
 The scene lowers its own quality on slow devices. Add `?quality=high`, `?quality=mid` or `?quality=low` to the address to force a level. Visitors who ask their device for reduced motion get a still version, and browsers without 3D get pictures.
