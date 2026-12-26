@@ -60,9 +60,9 @@ const SETS = {
       const z = seg(t, .04, .82), p = idle(stand({ feet: { fL: [-.13, 0, 0], fR: [-.19, 0, 0], hL: [.13, 0, 0], hR: [.20, 0, 0] }, y: -.012, spine: -.02 }));
       const low = 1 - z; p.neck -= .30 * low; p.neck2 -= .16 * low; p.head -= .02 * low; p.ear += .55 * low; p.jaw *= 1 - low; look(p, 1, mix(1, .5, z), mix(-.06, -.3, z)); let push = 0;
       if (butt >= 0) { const b = butt, back = seg(b, 0, .30) * (1 - seg(b, .34, .44)), hit = seg(b, .32, .44) * (1 - seg(b, .55, 1)); p.neck += back * .34 - hit * .16; p.neck2 += back * .16 - hit * .20; p.head += back * .25 - hit * .66; p.x += -back * .07 + hit * .07; p.yaw = mix(p.yaw, .15, Math.max(back, hit)); push = hit; p.ear += hit * .8; }
-      if (root.classList.contains('intro')) born = time; const rise = still ? 0 : 1 - ease(clamp((time - born) / 1.3)); place(G, sc, 0, -rise * 2.1 * (1 - z), 0, mix(-1.02, -.12, z)); G.pose(p); G.blink(blink(1)); G.ego(egoNow); air.from(G, still ? 0 : .38 * (1 - z * .6));
+      if (root.classList.contains('intro')) born = time; const rise = still ? 0 : 1 - ease(clamp((time - born) / 1.3)); place(G, sc, 0, 0, 0, mix(-1.02, -.12, z)); G.pose(p); G.blink(blink(1)); G.ego(egoNow); air.from(G, still ? 0 : .38 * (1 - z * .6));
       const big = Math.max(0, egoNow - .5); frame([mix(.36, .05, z) - push * .03, mix(1.20 + big * .10, .35, z), mix(.55, 0, z)], mix(1.16 + big * .35, 5, z), mix((wide ? 1.96 : 1.32) + big * .35, 4.4, z), null, 0, 0, 0);
-      if (wide) cam.setViewOffset(W, HH, -mix(.225, .2, z) * W, mix(.03, 0, z) * HH, W, HH); else cam.setViewOffset(W, HH, -.24 * z * W, mix(.125, .10, z) * HH, W, HH);
+      if (wide) cam.setViewOffset(W, HH, -mix(.225, .2, z) * W, (mix(.03, 0, z) - rise * 1.1) * HH, W, HH); else cam.setViewOffset(W, HH, -.24 * z * W, (mix(.125, .10, z) - rise * 1.1) * HH, W, HH);
     } };
   },
   /* the same stones, as a pile and as a pyramid */
