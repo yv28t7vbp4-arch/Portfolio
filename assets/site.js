@@ -247,17 +247,30 @@ if (big) {
   const tell = p => { said = p; line.textContent = p ? say(...p) : ''; }; onLang.push(() => tell(said));
   dial.addEventListener('input', () => { const v = dial.value / 100; window.goat?.ego(v); const k = v < .22 ? 'low' : v > .8 ? 'max' : 'mid'; dial.setAttribute('aria-valuetext', say(...LINES[k])); if (k !== now) { now = k; write(WORDS[k]); } tell(LINES[k]); });
   const drop = () => $$('i', big).forEach((i, n) => { i.getAnimations().forEach(a => a.cancel()); i.animate([{ transform: 'translateY(-130vh) rotate(' + (Math.random() * 40 - 20) + 'deg)' }, { transform: 'none' }], { duration: 620, delay: n * 45, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'backwards' }); });
-  /* the opening wink. Any scroll, key or tap skips it */
+  /* the wink. It is drawn frame by frame, so a busy computer slows it down but never swallows it */
+  const tick = () => new Promise(requestAnimationFrame), hold = async ms => { await tick(); const t0 = performance.now(); do await tick(); while (performance.now() - t0 < ms); }, X = 750, Y = 684, w = 210, h = 120; let winking = false;
+  const face = (async () => {
+    const pic = $('img', me), lid = new Image(); lid.src = 'assets/img/hamza-wink.webp'; await Promise.all([pic.decode(), lid.decode()]);
+    const c = el('canvas'), x = c.getContext('2d'); c.width = 1355; c.height = 1610; x.drawImage(pic, 0, 0); pic.replaceWith(c);
+    return f => { x.clearRect(X, Y, w, h); f < 0 ? x.drawImage(pic, X, Y, w, h, X, Y, w, h) : x.drawImage(lid, 0, f * h, w, h, X, Y, w, h); };
+  })(); face.catch(() => {});
+  const wink = async () => { if (winking || still) return; winking = true; try { const eye = await face; for (const [f, ms] of [[0, 40], [1, 40], [2, 380], [1, 50], [0, 50]]) { eye(f); await hold(ms); } eye(-1); } catch {} winking = false; };
+  /* the opening: his face alone, a wink, then the letters and the goat. A click, a key or scrolling away skips it */
   if (root.classList.contains('intro')) {
-    const pic = $('img', me), lid = new Image(), wait = ms => new Promise(r => setTimeout(r, ms)), SKIP = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll']; let over = false, late = 0;
-    const end = e => { if (over || (e?.type === 'scroll' && scrollY < 40)) return; over = true; clearTimeout(late); SKIP.forEach(e => removeEventListener(e, end)); root.classList.add('settle'); root.classList.remove('intro'); drop(); setTimeout(() => root.classList.remove('settle'), 1300); };
-    if (scrollY > 40) end(); else { SKIP.forEach(e => addEventListener(e, end, { passive: true })); lid.src = 'assets/img/hamza-wink.webp'; late = setTimeout(end, 3500);
-      Promise.all([pic.decode(), lid.decode(), document.fonts.ready]).then(async () => {
-        if (over) return; clearTimeout(late); const c = el('canvas'), x = c.getContext('2d'), X = 750, Y = 684, w = 210, h = 120; c.width = 1355; c.height = 1610; x.drawImage(pic, 0, 0); pic.replaceWith(c);
-        const eye = f => { x.clearRect(X, Y, w, h); f < 0 ? x.drawImage(pic, X, Y, w, h, X, Y, w, h) : x.drawImage(lid, 0, f * h, w, h, X, Y, w, h); };
-        await wait(750); for (const [f, ms] of [[0, 45], [1, 45], [2, 330], [1, 55], [0, 55]]) { eye(over ? -1 : f); if (over) return; await wait(ms); } eye(-1); await wait(380); end();
-      }).catch(() => end()); }
+    root.classList.add('live'); let over = false, late = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+    const end = () => { if (over) return; over = true; clearTimeout(late); removeEventListener('pointerdown', end); removeEventListener('keydown', key); removeEventListener('scroll', away); root.classList.add('settle'); root.classList.remove('intro', 'live'); drop(); setTimeout(() => root.classList.remove('settle'), 1300); };
+    const key = e => { if (['Tab', 'Enter', 'Escape', ' ', 'ArrowDown', 'PageDown', 'End'].includes(e.key)) end(); }, away = () => { if (scrollY > 40) end(); };
+    addEventListener('pointerdown', end); addEventListener('keydown', key); addEventListener('scroll', away, { passive: true });
+    (async () => {
+      /* wait until someone is looking, then until the 3D has finished loading and the page runs smoothly */
+      while (document.hidden) await nap(150);
+      late = setTimeout(end, 7000); await Promise.all([face, document.fonts.ready]); const t0 = performance.now(); let calm = 0, was = t0;
+      while (calm < 4 && performance.now() - t0 < 1900) { await tick(); const n = performance.now(); calm = root.matches('.ready,.no3d') && n - was < 60 ? calm + 1 : 0; was = n; }
+      if (over) return; await hold(550); if (over) return; clearTimeout(late); await wink(); if (over) return; await hold(380); end();
+    })().catch(end);
   }
+  /* and once more when the scroll uncovers his face */
+  let again = false; addEventListener('scroll', () => { const q = pins[0]?.q || 0; if (!again && q > .62 && q < 1 && !root.classList.contains('intro')) { again = true; setTimeout(wink, 350); } }, { passive: true });
   const hit = () => {
     if (gone || !window.goat || still) return; gone = true; tell(['Oh no.', 'Oh non.']);
     window.goat.butt(() => {

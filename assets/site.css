@@ -47,7 +47,7 @@ img{display:block;max-width:100%;height:auto}button,select,input{font:inherit;co
 /* the person, printed on the sky behind everything. Clears up as the letters lift away */
 #me{position:fixed;inset:0 0 auto;height:100vh;height:100svh;overflow:hidden;z-index:-1;pointer-events:none}#me :is(img,canvas){position:absolute;left:var(--x,37%);top:var(--y,2vh);height:var(--h,111vh);width:auto;max-width:none;translate:-50% 0;opacity:calc(var(--o,.2) + var(--p,0)*var(--g,.5))}[data-look=paper] #me{--o:.16;--g:.44}[data-look=paper] #me :is(img,canvas){filter:sepia(1) saturate(7) hue-rotate(-52deg) brightness(.98)}[data-look=night] #me{--o:.21;--g:.5}
 .intro #me,html.intro[data-look] #me{--o:.88}.settle #me :is(img,canvas){transition:opacity .9s}
-.intro #big,.intro .hero .low{opacity:0}.settle .hero .low{transition:opacity .6s .25s}.intro .hero .low{animation:late 0s 9s forwards}@keyframes late{to{opacity:1}}
+.intro #big,.intro .hero .low{opacity:0}.settle .hero .low{transition:opacity .6s .25s}.intro .hero .low{animation:late 0s 9s forwards}@keyframes late{to{opacity:1}}.live.intro .hero .low{animation:none}
 .no3d #me{display:none}
 #stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 /* some browsers cull the canvas behind opaque blocks, upside down. A trace of transparency stops that */

@@ -1,7 +1,7 @@
 /* The mountain. Every section of the page owns a small 3D set; the same goats walk from one to the next.
    Sets are drawn straight over the section's flat colour, so the page itself is the sky. */
 import * as T from './vendor/three-r188.js';
-import { Goat, Breath, load, light, stand, walk, leap, blend } from './goat.js?v=8';
+import { Goat, Breath, load, light, stand, walk, leap, blend } from './goat.js?v=9';
 
 const root = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, seg = (t, a, b) => ease((t - a) / (b - a));
