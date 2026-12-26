@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript, with no build step. English and French. The 3D r
 
 | Page | Content |
 |---|---|
-| `index.html` | Introduction, services, projects, path, contact |
+| `index.html` | Introduction, services, projects, path, about, contact |
 | `job-offers-pipeline.html` | Case study: Talend pipeline and star schema, with a small one that runs on invented offers |
 | `job-portal.html` | Case study: hiring platform on MongoDB |
 | `game-of-life.html` | Case study: playable grid on three Redis servers |

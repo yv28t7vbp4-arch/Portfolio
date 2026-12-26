@@ -1,7 +1,7 @@
 /* The mountain. Every section of the page owns a small 3D set; the same goats walk from one to the next.
    Sets are drawn straight over the section's flat colour, so the page itself is the sky. */
 import * as T from './vendor/three-r188.js';
-import { Goat, Breath, load, light, stand, walk, leap, blend } from './goat.js?v=7';
+import { Goat, Breath, load, light, stand, walk, leap, blend } from './goat.js?v=8';
 
 const root = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, seg = (t, a, b) => ease((t - a) / (b - a));
@@ -147,7 +147,7 @@ const SETS = {
     const sc = new T.Scene(), R = random(19), a = [], AGE = [1, .74, .50, .28, .10, 0], SIZE = [.46, .58, .70, .83, .95, 1.08], EGO = [0, .10, .22, .36, .52, .70], GX = [.98, 1.14, 1.32, 1.52, 1.72], GY = [.36, .46, .56, .66, .76], P = [[0, 0]]; GX.forEach((x, i) => P.push([P[i][0] + x, P[i][1] + GY[i]]));
     P.forEach(([x, y], i) => cliff(a, x - .03, y, 0, .30 + .43 * SIZE[i], .30 + .32 * SIZE[i], 5 + y, R, { grow: .015, first: .2, sway: .08 })); const [ex, ey] = P[5]; cliff(a, ex + 1.95, ey + .85, -.4, .9, .8, 9, R, { grow: .05 }); cliff(a, ex + 3.4, ey + 1.9, -.8, 1, .8, 9, R, { grow: .05 }); cliff(a, -1.3, -.7, -.4, .8, .7, 5, R, { grow: .05 }); still3(sc, a); disc(sc, .62, ex + 2.1, ey + 1.8, -7); const air = new Breath(sc);
     return { sc, rest: .99, draw(t) {
-      let k = 0, u = 0; for (let i = 0; i < 5; i++) { const c = (i + 1) / 6; if (t > c - .05) { k = i; u = clamp((t - c + .05) / .10); } } const A = P[k], B = P[k + 1], q = u > 0 && u < 1, g = ease((u - .15) / .7), at = u >= 1 ? k + 1 : k + g, f = at - (at | 0), i0 = Math.min(5, at | 0), i1 = Math.min(5, i0 + 1), val = l => mix(l[i0], l[i1], f), size = val(SIZE), age = val(AGE); G.young(age); G.ego(val(EGO));
+      let k = 0, u = 0; for (let i = 0; i < 5; i++) { const c = (i + 1) / 6; if (t > c - .065) { k = i; u = clamp((t - c + .065) / .13); } } const A = P[k], B = P[k + 1], q = u > 0 && u < 1, g = ease((u - .15) / .7), at = u >= 1 ? k + 1 : k + g, f = at - (at | 0), i0 = Math.min(5, at | 0), i1 = Math.min(5, i0 + 1), val = l => mix(l[i0], l[i1], f), size = val(SIZE), age = val(AGE); G.young(age); G.ego(val(EGO));
       const p = q ? leap(u, (B[0] - A[0]) / size, (B[1] - A[1]) / size, G) : idle(stand(), 6), o = u >= 1 ? B : A;
       if (!q) { const kid = clamp((age - .4) / .5); p.wag += Math.sin(time * 15) * .4 * kid; p.tail += .25 * kid; p.head += .06 * kid; if (kid > .3 && !still) { const c = (time * .42) % 1; if (c < .30) { const h = leap(c / .30, 0, 0, G); h.y *= .75; h.lean = Math.sin(c / .3 * Math.PI) * .10; Object.assign(p, h); } } look(p, 1, .5); if (age < .2) { p.neck -= .16; p.neck2 -= .08; p.ear += .4; } }
       place(G, sc, o[0], o[1], 0, -.05 - .15 * age, size); G.pose(p); G.blink(blink(4)); air.from(G, still ? 0 : .30 * (1 - age));
@@ -165,14 +165,16 @@ const SETS = {
 let R3, dt = 0, before = 0, slow = 0, frames = 0; const parts = [], C1 = new T.Color();
 function style(p) { const c = getComputedStyle(p.e), v = n => c.getPropertyValue(n).trim(); p.look = { rim: v('--rim') || '#fff', key: v('--key') || '#ffd9a8', disc: v('--disc') || '#fff', lit: +v('--lit') || 0, eye: v('--eye') || '#ffb347', glow: +v('--glare') || 1.15, rimk: +v('--rimk') || .4, ink: v('--goat') || '#0b0908' }; }
 function size() { W = innerWidth; HH = $('#stage').clientHeight || innerHeight; wide = W / HH > .95 && W > 900; R3.setPixelRatio(Math.min(devicePixelRatio || 1, DPR[level])); R3.setSize(W, HH, false); }
+let snap = still;
 function render() {
+  const now = performance.now();
   const vh = innerHeight, H = R3.domElement.clientHeight; let any = false; R3.setScissorTest(false); R3.clear();
   for (const p of parts) {
     const b = p.e.getBoundingClientRect(); if (b.bottom < 1 || b.top > vh || !b.height) continue; const hold = p.pin && !still ? H : Math.min(b.height, H * 1.0), top = p.pin && !still ? clamp(0, b.top, b.bottom - vh) : b.top + (wide ? Math.max(0, (b.height - hold) / 2) * clamp((-b.top + vh) / (b.height + vh) * 2, 0, 2) : 0);
     const y0 = Math.max(b.top, 0), y1 = Math.min(b.bottom, H); if (y1 <= y0) continue;
     const t = still ? p.s.rest : p.pin ? clamp(-b.top / Math.max(1, b.height - vh)) : p.e.matches('.case') ? clamp(.02 + (time - born) * .16 + Math.max(0, -b.top) / b.height * .3, 0, .78) : clamp((vh - b.top) / (vh + b.height));
-    HH = hold; const l = p.look; light.uRim.value.set(l.rim); light.uKey.value.set(l.key); light.uInk.value.set(l.ink); light.uLit.value = l.lit; light.uRimK.value = l.rimk; light.uEye.value.set(l.eye); light.uGlow.value = l.glow; discMat.color.set(l.disc); if (p.s.col) p.s.col.value.set(l.disc);
-    p.s.top = top; if (G.y) G.young(0); p.s.draw(t, p.e, p.e.classList.contains('r') ? -1 : 1); cam.updateProjectionMatrix();
+    const smooth = p.t != null && !snap && now - p.seen < 400 && Math.abs(t - p.t) < .5; p.t = smooth ? p.t + (t - p.t) * (1 - Math.exp(-dt * 8)) : t; p.seen = now; HH = hold; const l = p.look; light.uRim.value.set(l.rim); light.uKey.value.set(l.key); light.uInk.value.set(l.ink); light.uLit.value = l.lit; light.uRimK.value = l.rimk; light.uEye.value.set(l.eye); light.uGlow.value = l.glow; discMat.color.set(l.disc); if (p.s.col) p.s.col.value.set(l.disc);
+    p.s.top = top; if (G.y) G.young(0); p.s.draw(p.t, p.e, p.e.classList.contains('r') ? -1 : 1); cam.updateProjectionMatrix();
     R3.setViewport(0, H - top - hold, W, hold); R3.setScissor(0, H - y1, W, y1 - y0); R3.setScissorTest(true); R3.render(p.s.sc, cam); any = true;
   }
   HH = H; return any;
@@ -197,5 +199,5 @@ async function start() {
   canvas.addEventListener('webglcontextlost', () => { root.classList.add('no3d'); dispatchEvent(new Event('view')); });
   root.classList.add('ready'); dispatchEvent(new Event('view')); before = performance.now(); born = 0; if (still) { render(); addEventListener('scroll', () => requestAnimationFrame(render), { passive: true }); } else requestAnimationFrame(loop);
 }
-window.stageTest = { set(o) { if ('time' in o) { time = o.time; light.uTime.value = time; } if ('ego' in o) ego = egoNow = o.ego; if ('butt' in o) butt = o.butt; if (o.ptr) [ptr.x, ptr.y] = [ptr.tx, ptr.ty] = o.ptr; render(); } };
+window.stageTest = { set(o) { if ('time' in o) { time = o.time; light.uTime.value = time; } if ('ego' in o) ego = egoNow = o.ego; if ('butt' in o) butt = o.butt; if (o.ptr) [ptr.x, ptr.y] = [ptr.tx, ptr.ty] = o.ptr; snap = true; render(); snap = still; } };
 start().catch(e => { console.error(e); root.classList.add('no3d'); dispatchEvent(new Event('view')); });
