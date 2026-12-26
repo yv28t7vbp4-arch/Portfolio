@@ -1,14 +1,14 @@
 /* The mountain. Every section of the page owns a small 3D set; the same goats walk from one to the next.
    Sets are drawn straight over the section's flat colour, so the page itself is the sky. */
 import * as T from './vendor/three.js';
-import { Goat, load, light, stand, walk, leap, blend } from './goat.js';
+import { Goat, Breath, load, light, stand, walk, leap, blend } from './goat.js';
 
 const root = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); }, seg = (t, a, b) => ease((t - a) / (b - a));
 const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const asked = new URLSearchParams(location.search).get('quality'), small = Math.min(innerWidth, innerHeight) < 560;
 let level = asked === 'low' ? 0 : asked === 'mid' ? 1 : asked === 'high' ? 2 : small || (navigator.hardwareConcurrency || 8) < 5 ? 1 : 2;
-const HAIRS = [18000, 36000, 72000], HERD = [2500, 6000, 9000], DPR = [1, 1.4, 1.75];
+const HAIRS = [22000, 46000, 96000], HERD = [3000, 7000, 11000], DPR = [1, 1.4, 1.75];
 
 /* ---------- rock ---------- */
 const rockMat = (tone = .5, wind = 0) => new T.ShaderMaterial({ uniforms: { ...light, uTone: { value: tone }, uW: { value: wind } }, side: wind ? T.DoubleSide : 0,
@@ -44,10 +44,10 @@ function frame(at, vh, vw, side = 0, yaw = 0, tilt = 0, up = 0) {
 
 /* ---------- what a goat does when nobody asks anything of it ---------- */
 let time = 0; const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
-function idle(p, s = 0) { const t = time + s * 7.3; p.y += Math.sin(t * 1.5) * .003; p.spine += Math.sin(t * 1.5) * .004; p.neck += Math.sin(t * .7) * .02; p.head += Math.sin(t * .9 + 1) * .02; p.wag += Math.sin(t * 9) * .35 * Math.max(0, Math.sin(t * .8)) ** 8; p.ear += .15 + .1 * Math.sin(t * .5); p.earL = -.7 * Math.max(0, Math.sin(t * 1.1 + 2)) ** 24; p.earR = -.7 * Math.max(0, Math.sin(t * .9)) ** 24; const chew = Math.max(0, Math.sin(t * .33 + s)); p.jaw = (p.jaw || 0) + (chew > .35 ? .055 * (1 + Math.sin(t * 7.5)) : 0); return p; }
+function idle(p, s = 0) { const t = time + s * 7.3; p.y += Math.sin(t * 1.85) * .004; p.spine += Math.sin(t * 1.85) * .006; p.neck += Math.sin(t * .7) * .02; p.head += Math.sin(t * .9 + 1) * .02; p.wag += Math.sin(t * 9) * .35 * Math.max(0, Math.sin(t * .8)) ** 8; p.ear += .15 + .1 * Math.sin(t * .5); p.earL = -.7 * Math.max(0, Math.sin(t * 1.1 + 2)) ** 24; p.earR = -.7 * Math.max(0, Math.sin(t * .9)) ** 24; const chew = Math.max(0, Math.sin(t * .33 + s)); p.jaw = (p.jaw || 0) + (chew > .35 ? .055 * (1 + Math.sin(t * 7.5)) : 0); return p; }
 const blink = s => { const q = (time * .31 + s * .37) % 1; return q > .965 ? Math.sin((q - .965) / .035 * Math.PI) : 0; };
 /* turn the head to the pointer. dir: 1 faces right, -1 faces left */
-function look(p, dir, k = 1, base = -.35) { const x = ptr.x * dir; p.yaw = (p.yaw || 0) + (x > 0 ? mix(base, .25, x) : mix(base, -1.55, -x)) * k; p.neck2 += -ptr.y * .12 * k; p.head += -ptr.y * .30 * k; p.roll = (p.roll || 0) + ptr.x * dir * .06 * k; return p; }
+function look(p, dir, k = 1, base = -.35) { const x = ptr.x * dir; p.yaw = (p.yaw || 0) + (x > 0 ? mix(base, .25, x) : mix(base, -1.12, -x)) * k; p.neck2 += -ptr.y * .12 * k; p.head += -ptr.y * .30 * k; p.roll = (p.roll || 0) + ptr.x * dir * .06 * k; return p; }
 
 /* ---------- sets ---------- */
 let G, G2, herd = [], ego = .5, egoNow = .5, butt = -1, onHit = null, born = 0;
@@ -55,13 +55,13 @@ const place = (g, sc, x, y, z, ry, s = 1) => { sc.add(g.root); g.root.visible = 
 const SETS = {
   /* sunrise: the head, then the ridiculous place it is standing on */
   head() {
-    const sc = new T.Scene(), R = random(41), a = []; cliff(a, .0, 0, 0, .40, .34, 9, R, { grow: .10, first: .16, sway: .1 }); cliff(a, 2.6, -3.1, -1.6, .8, .6, 7, R, { grow: .1 }); cliff(a, -3.4, -2.6, -2.4, 1, .7, 7, R, { grow: .12 }); still3(sc, a);
+    const sc = new T.Scene(), R = random(41), a = []; cliff(a, .0, 0, 0, .40, .34, 9, R, { grow: .10, first: .16, sway: .1 }); cliff(a, 2.6, -3.1, -1.6, .8, .6, 7, R, { grow: .1 }); cliff(a, -3.4, -2.6, -2.4, 1, .7, 7, R, { grow: .12 }); still3(sc, a); const air = new Breath(sc);
     return { sc, rest: 0, draw(t) {
       const z = seg(t, .04, .82), p = idle(stand({ feet: { fL: [-.13, 0, 0], fR: [-.19, 0, 0], hL: [.13, 0, 0], hR: [.20, 0, 0] }, y: -.012, spine: -.02 }));
-      look(p, 1, mix(1, .5, z), mix(.42, -.3, z)); let push = 0;
-      if (butt >= 0) { const b = butt, back = seg(b, 0, .30) * (1 - seg(b, .34, .44)), hit = seg(b, .32, .44) * (1 - seg(b, .55, 1)); p.neck += back * .34 - hit * .16; p.neck2 += back * .16 - hit * .20; p.head += back * .25 - hit * .66; p.x += -back * .07 + hit * .07; p.yaw = mix(p.yaw, .35, Math.max(back, hit)); push = hit; p.ear += hit * .8; }
-      const rise = still ? 0 : 1 - ease(clamp((time - born) / 1.5)); place(G, sc, 0, -rise * .8 * (1 - z), 0, mix(-1.02, -.12, z)); G.pose(p); G.blink(blink(1)); G.ego(egoNow);
-      const big = Math.max(0, egoNow - .5); frame([mix(.36, .05, z) - push * .03, mix(1.30 + big * .12, .35, z), mix(.55, 0, z)], mix(1.0 + big * .35, 5, z), mix(1.25 + big * .35, 4.4, z), null, 0, 0, 0);
+      const low = 1 - z; p.neck -= .30 * low; p.neck2 -= .16 * low; p.head -= .02 * low; p.ear += .55 * low; p.jaw *= 1 - low; look(p, 1, mix(1, .5, z), mix(-.06, -.3, z)); let push = 0;
+      if (butt >= 0) { const b = butt, back = seg(b, 0, .30) * (1 - seg(b, .34, .44)), hit = seg(b, .32, .44) * (1 - seg(b, .55, 1)); p.neck += back * .34 - hit * .16; p.neck2 += back * .16 - hit * .20; p.head += back * .25 - hit * .66; p.x += -back * .07 + hit * .07; p.yaw = mix(p.yaw, .15, Math.max(back, hit)); push = hit; p.ear += hit * .8; }
+      const rise = still ? 0 : 1 - ease(clamp((time - born) / 1.5)); place(G, sc, 0, -rise * .8 * (1 - z), 0, mix(-1.02, -.12, z)); G.pose(p); G.blink(blink(1)); G.ego(egoNow); air.from(G, still ? 0 : .38 * (1 - z * .6));
+      const big = Math.max(0, egoNow - .5); frame([mix(.36, .05, z) - push * .03, mix(1.20 + big * .10, .35, z), mix(.55, 0, z)], mix(1.16 + big * .35, 5, z), mix(1.32 + big * .35, 4.4, z), null, 0, 0, 0);
       if (wide) cam.setViewOffset(W, HH, -mix(.225, .2, z) * W, mix(.03, 0, z) * HH, W, HH); else cam.setViewOffset(W, HH, 0, mix(.125, .13, z) * HH, W, HH);
     } };
   },
@@ -142,24 +142,28 @@ const SETS = {
       const p = idle(stand({ neck: .10, neck2: .16, head: .34, yaw: .2 }), 4); p.yaw += Math.sin(time * .4) * .25; place(G, sc, 0, 0, 0, side < 0 ? -.15 : Math.PI + .15); G.pose(p); G.blink(blink(3)); G.ego(egoNow); frame([0, 1.35, 0], 4.3, 3.8, side, 0, -.06); const px = R3.getPixelRatio(); mt.uniforms.uWords.value.set((side < 0 ? .53 : .47) * W * px, side < 0 ? 1 / px : -1 / px, wide ? .93 : 0);
     } };
   },
-  /* night: five ledges, five years */
+  /* night: six ledges. It starts as a kid and lands a little older every time */
   climb() {
-    const sc = new T.Scene(), R = random(19), a = [], P = this.P = [...Array(5)].map((_, i) => [i * 1.62, i * .74]); P.forEach(([x, y], i) => cliff(a, x - .03, y, 0, .74, .62, 5 + y, R, { grow: .015, first: .2, sway: .08 })); cliff(a, 8.4, 3.9, -.4, .9, .8, 9, R, { grow: .05 }); cliff(a, 9.9, 5.0, -.8, 1, .8, 9, R, { grow: .05 }); cliff(a, -1.9, -.9, -.4, 1, .8, 5, R, { grow: .05 }); still3(sc, a); disc(sc, .62, 8.6, 4.75, -7);
+    const sc = new T.Scene(), R = random(19), a = [], AGE = [1, .74, .50, .28, .10, 0], SIZE = [.46, .58, .70, .83, .95, 1.08], EGO = [0, .10, .22, .36, .52, .70], GX = [.98, 1.14, 1.32, 1.52, 1.72], GY = [.36, .46, .56, .66, .76], P = [[0, 0]]; GX.forEach((x, i) => P.push([P[i][0] + x, P[i][1] + GY[i]]));
+    P.forEach(([x, y], i) => cliff(a, x - .03, y, 0, .30 + .43 * SIZE[i], .30 + .32 * SIZE[i], 5 + y, R, { grow: .015, first: .2, sway: .08 })); const [ex, ey] = P[5]; cliff(a, ex + 1.95, ey + .85, -.4, .9, .8, 9, R, { grow: .05 }); cliff(a, ex + 3.4, ey + 1.9, -.8, 1, .8, 9, R, { grow: .05 }); cliff(a, -1.3, -.7, -.4, .8, .7, 5, R, { grow: .05 }); still3(sc, a); disc(sc, .62, ex + 2.1, ey + 1.8, -7); const air = new Breath(sc);
     return { sc, rest: .99, draw(t) {
-      let k = 0, u = 0; for (let i = 0; i < 4; i++) { const c = (i + 1) / 5; if (t > c - .055) { k = i; u = clamp((t - c + .055) / .11); } } const A = P[k], B = P[k + 1], q = u > 0 && u < 1, p = q ? leap(u, B[0] - A[0], B[1] - A[1]) : idle(stand(), 6), o = u >= 1 ? B : A; if (!q) look(p, 1, .5); place(G, sc, o[0], o[1], 0, -.05); G.pose(p); G.blink(blink(4)); G.ego(egoNow);
-      const s = clamp((t - .06) / .82) * 4, i = Math.min(3, s | 0), f = s - i, cx = mix(P[i][0], P[i + 1][0], f), cy = mix(P[i][1], P[i + 1][1], f); frame([cx + .15, cy + .62, 0], 3.7, 3.4, 1, 0, .02);
-    } };
+      let k = 0, u = 0; for (let i = 0; i < 5; i++) { const c = (i + 1) / 6; if (t > c - .05) { k = i; u = clamp((t - c + .05) / .10); } } const A = P[k], B = P[k + 1], q = u > 0 && u < 1, g = ease((u - .15) / .7), at = u >= 1 ? k + 1 : k + g, f = at - (at | 0), i0 = Math.min(5, at | 0), i1 = Math.min(5, i0 + 1), val = l => mix(l[i0], l[i1], f), size = val(SIZE), age = val(AGE); G.young(age); G.ego(val(EGO));
+      const p = q ? leap(u, (B[0] - A[0]) / size, (B[1] - A[1]) / size, G) : idle(stand(), 6), o = u >= 1 ? B : A;
+      if (!q) { const kid = clamp((age - .4) / .5); p.wag += Math.sin(time * 15) * .4 * kid; p.tail += .25 * kid; p.head += .06 * kid; if (kid > .3 && !still) { const c = (time * .42) % 1; if (c < .30) { const h = leap(c / .30, 0, 0, G); h.y *= .75; h.lean = Math.sin(c / .3 * Math.PI) * .10; Object.assign(p, h); } } look(p, 1, .5); if (age < .2) { p.neck -= .16; p.neck2 -= .08; p.ear += .4; } }
+      place(G, sc, o[0], o[1], 0, -.05 - .15 * age, size); G.pose(p); G.blink(blink(4)); air.from(G, still ? 0 : .30 * (1 - age));
+      const w = clamp((t - .06) / .84) * 5, i = Math.min(4, w | 0), h = w - i, cx = mix(P[i][0], P[i + 1][0], h), cy = mix(P[i][1], P[i + 1][1], h), z = mix(SIZE[i], SIZE[i + 1], h); frame([cx + .15 * z, cy + .42 + .24 * z, 0], mix(2.05, 3.95, (z - .46) / .62), mix(2.0, 3.5, (z - .46) / .62), 1, 0, .02);
+    }, done() { G.young(0); } };
   },
   /* the summit, under the moon */
   summit() {
-    const sc = new T.Scene(), R = random(64), a = []; cliff(a, 0, 0, 0, .55, .5, 6, R, { grow: .34, first: .16 }); cliff(a, -1.5, -1.25, -.5, .9, .7, 5, R, { grow: .3 }); cliff(a, 1.8, -1.7, -.6, .9, .7, 5, R, { grow: .3 }); still3(sc, a); disc(sc, 1.7, .12, 1.0, -4);
-    return { sc, rest: .5, draw() { const p = look(idle(stand({ feet: { fL: [-.02, 0, 0], fR: [-.10, 0, 0], hL: [.05, 0, 0], hR: [.14, 0, 0] }, neck: .06 }), 5), -1, .9, -.2); p.yaw *= -1; place(G, sc, 0, 0, 0, Math.PI + .2); G.pose(p); G.blink(blink(5)); G.ego(egoNow); frame([.0, .92, 0], 4.05, 3.6, 1, 0, -.02); } };
+    const sc = new T.Scene(), R = random(64), a = []; cliff(a, 0, 0, 0, .55, .5, 6, R, { grow: .34, first: .16 }); cliff(a, -1.5, -1.25, -.5, .9, .7, 5, R, { grow: .3 }); cliff(a, 1.8, -1.7, -.6, .9, .7, 5, R, { grow: .3 }); still3(sc, a); disc(sc, 1.7, .12, 1.0, -4); const air = new Breath(sc);
+    return { sc, rest: .5, draw() { const p = look(idle(stand({ feet: { fL: [-.02, 0, 0], fR: [-.10, 0, 0], hL: [.05, 0, 0], hR: [.14, 0, 0] }, neck: .06 }), 5), -1, .9, -.2); p.yaw *= -1; place(G, sc, 0, 0, 0, Math.PI + .2); p.neck -= .14; p.neck2 -= .08; p.ear += .4; G.pose(p); G.blink(blink(5)); G.ego(egoNow); air.from(G, still ? 0 : .4); frame([.0, .92, 0], 4.05, 3.6, 1, 0, -.02); } };
   }
 };
 
 /* ---------- the page drives it ---------- */
 let R3, dt = 0, before = 0, slow = 0, frames = 0; const parts = [], C1 = new T.Color();
-function style(p) { const c = getComputedStyle(p.e), v = n => c.getPropertyValue(n).trim(); p.look = { rim: v('--rim') || '#fff', key: v('--key') || '#ffd9a8', disc: v('--disc') || '#fff', lit: +v('--lit') || 0, rimk: +v('--rimk') || .4, ink: v('--goat') || '#0b0908' }; }
+function style(p) { const c = getComputedStyle(p.e), v = n => c.getPropertyValue(n).trim(); p.look = { rim: v('--rim') || '#fff', key: v('--key') || '#ffd9a8', disc: v('--disc') || '#fff', lit: +v('--lit') || 0, eye: v('--eye') || '#ffb347', glow: +v('--glare') || 1.15, rimk: +v('--rimk') || .4, ink: v('--goat') || '#0b0908' }; }
 function size() { W = innerWidth; HH = $('#stage').clientHeight || innerHeight; wide = W / HH > .95 && W > 900; R3.setPixelRatio(Math.min(devicePixelRatio || 1, DPR[level])); R3.setSize(W, HH, false); }
 function render() {
   const vh = innerHeight, H = R3.domElement.clientHeight; let any = false; R3.setScissorTest(false); R3.clear();
@@ -167,8 +171,8 @@ function render() {
     const b = p.e.getBoundingClientRect(); if (b.bottom < 1 || b.top > vh || !b.height) continue; const hold = p.pin && !still ? H : Math.min(b.height, H * 1.0), top = p.pin && !still ? clamp(0, b.top, b.bottom - vh) : b.top + (wide ? Math.max(0, (b.height - hold) / 2) * clamp((-b.top + vh) / (b.height + vh) * 2, 0, 2) : 0);
     const y0 = Math.max(b.top, 0), y1 = Math.min(b.bottom, H); if (y1 <= y0) continue;
     const t = still ? p.s.rest : p.pin ? clamp(-b.top / Math.max(1, b.height - vh)) : p.e.matches('.case') ? clamp(.02 + (time - born) * .16 + Math.max(0, -b.top) / b.height * .3, 0, .78) : clamp((vh - b.top) / (vh + b.height));
-    HH = hold; const l = p.look; light.uRim.value.set(l.rim); light.uKey.value.set(l.key); light.uInk.value.set(l.ink); light.uLit.value = l.lit; light.uRimK.value = l.rimk; discMat.color.set(l.disc); if (p.s.col) p.s.col.value.set(l.disc);
-    p.s.top = top; p.s.draw(t, p.e, p.e.classList.contains('r') ? -1 : 1); cam.updateProjectionMatrix();
+    HH = hold; const l = p.look; light.uRim.value.set(l.rim); light.uKey.value.set(l.key); light.uInk.value.set(l.ink); light.uLit.value = l.lit; light.uRimK.value = l.rimk; light.uEye.value.set(l.eye); light.uGlow.value = l.glow; discMat.color.set(l.disc); if (p.s.col) p.s.col.value.set(l.disc);
+    p.s.top = top; if (G.y) G.young(0); p.s.draw(t, p.e, p.e.classList.contains('r') ? -1 : 1); cam.updateProjectionMatrix();
     R3.setViewport(0, H - top - hold, W, hold); R3.setScissor(0, H - y1, W, y1 - y0); R3.setScissorTest(true); R3.render(p.s.sc, cam); any = true;
   }
   HH = H; return any;
