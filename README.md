@@ -1,6 +1,6 @@
 # Hamza Aboumlik, portfolio
 
-Personal website of a data and AI engineer in Rabat: https://yv28t7vbp4-arch.github.io/Portfolio/
+Personal website of a data and AI engineer in Rabat: https://hamza-aboumlik.pages.dev/
 
 One goat, one mountain, one day. The page climbs from Rabat at sea level to the top of Toubkal, from sunrise to moonlight.
 
