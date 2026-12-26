@@ -45,7 +45,9 @@ img{display:block;max-width:100%;height:auto}button,select,input{font:inherit;co
 #big{position:fixed;inset:clamp(70px,10vh,104px) 0 auto;z-index:-1;font-family:var(--display);color:var(--big);text-align:center;line-height:.84;pointer-events:none;user-select:none;will-change:transform}
 #big .l{display:block;width:max-content;margin-inline:auto;white-space:pre;line-height:.84;padding-top:.02em}#big i{display:inline-block;font-style:normal}
 /* the person, printed on the sky behind everything. Clears up as the letters lift away */
-#me{position:fixed;inset:0 0 auto;height:100vh;height:100svh;overflow:hidden;z-index:-1;pointer-events:none}#me img{position:absolute;left:var(--x,37%);top:var(--y,2vh);height:var(--h,111vh);width:auto;max-width:none;translate:-50% 0;opacity:calc(var(--o,.2) + var(--p,0)*var(--g,.5))}[data-look=paper] #me{--o:.16;--g:.44}[data-look=paper] #me img{filter:sepia(1) saturate(7) hue-rotate(-52deg) brightness(.98)}[data-look=night] #me{--o:.21;--g:.5}
+#me{position:fixed;inset:0 0 auto;height:100vh;height:100svh;overflow:hidden;z-index:-1;pointer-events:none}#me :is(img,canvas){position:absolute;left:var(--x,37%);top:var(--y,2vh);height:var(--h,111vh);width:auto;max-width:none;translate:-50% 0;opacity:calc(var(--o,.2) + var(--p,0)*var(--g,.5))}[data-look=paper] #me{--o:.16;--g:.44}[data-look=paper] #me :is(img,canvas){filter:sepia(1) saturate(7) hue-rotate(-52deg) brightness(.98)}[data-look=night] #me{--o:.21;--g:.5}
+.intro #me,html.intro[data-look] #me{--o:.88}.settle #me :is(img,canvas){transition:opacity .9s}
+.intro #big,.intro .hero .low{opacity:0}.settle .hero .low{transition:opacity .6s .25s}.intro .hero .low{animation:late 0s 9s forwards}@keyframes late{to{opacity:1}}
 .no3d #me{display:none}
 #stage{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 /* some browsers cull the canvas behind opaque blocks, upside down. A trace of transparency stops that */
@@ -169,7 +171,7 @@ select{min-height:48px;padding:8px 12px;background:var(--panel);color:var(--ink)
 .s:not(.hero) .card,.s.r:not(.hero) .card{width:auto;max-width:none;margin:0 calc(-1*var(--gut)) -44px;padding:18px var(--gut) 44px;background:var(--sky)}.s.pin:not(.hero) .card{margin-bottom:-18px;padding-bottom:18px;width:calc(100% + 2*var(--gut))}
 .pin .card{gap:10px}.run button{padding:7px 0;min-height:42px;font-size:18.5px}.run p{padding-bottom:10px;font-size:16.5px;line-height:1.36}.run button small{font-size:15.5px}
 .hero .hold{padding-bottom:14px}.hero .low{gap:11px;width:100%}.hero .low .acts .btn{flex:1 1 auto;padding-inline:14px;font-size:16.5px}.desk{gap:4px 12px;flex-wrap:wrap}.desk .btn{min-height:46px;padding-inline:14px;font-size:16.5px}input[type=range]#ego{flex:1 1 80px;min-width:0}
-.hero .hold::before{content:"";position:absolute;inset:auto 0 0;height:47%;z-index:-1;background:linear-gradient(transparent,var(--sky) 30%);opacity:calc(1 - var(--p,0)*4.5)}
+.hero .hold::before{content:"";position:absolute;inset:auto 0 0;height:47%;z-index:-1;background:linear-gradient(transparent,var(--sky) 30%);opacity:calc(1 - var(--p,0)*4.5)}.intro .hero .hold::before{opacity:0}.settle .hero .hold::before{transition:opacity .8s}
 .facts,.lab .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .band li,.blk,.two,.explain,.star{grid-template-columns:minmax(0,1fr)}.blk>h2{position:static}.mail{font-size:clamp(15px,4.6vw,28px)}
 .flow{grid-auto-flow:row;grid-auto-columns:auto}.flow li+li::before{left:28px;top:-30px;width:0;height:30px;border-top:0;border-left:3px solid var(--accent)}.flow li+li::after{left:23px;top:-11px;border:6px solid transparent;border-top:9px solid var(--accent);border-bottom:0}}

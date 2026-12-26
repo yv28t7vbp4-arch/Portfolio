@@ -246,12 +246,24 @@ if (big) {
   const dial = $('#ego'), line = $('.say'), LINES = { low: ['Fine. I’ll behave.', 'D’accord. Je me tiens bien.'], mid: ['This is the accurate setting.', 'C’est le réglage exact.'], max: ['You turned the dial, not me.', 'C’est vous qui avez tourné le bouton.'] }; let said = null;
   const tell = p => { said = p; line.textContent = p ? say(...p) : ''; }; onLang.push(() => tell(said));
   dial.addEventListener('input', () => { const v = dial.value / 100; window.goat?.ego(v); const k = v < .22 ? 'low' : v > .8 ? 'max' : 'mid'; dial.setAttribute('aria-valuetext', say(...LINES[k])); if (k !== now) { now = k; write(WORDS[k]); } tell(LINES[k]); });
+  const drop = () => $$('i', big).forEach((i, n) => { i.getAnimations().forEach(a => a.cancel()); i.animate([{ transform: 'translateY(-130vh) rotate(' + (Math.random() * 40 - 20) + 'deg)' }, { transform: 'none' }], { duration: 620, delay: n * 45, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'backwards' }); });
+  /* the opening wink. Any scroll, key or tap skips it */
+  if (root.classList.contains('intro')) {
+    const pic = $('img', me), lid = new Image(), wait = ms => new Promise(r => setTimeout(r, ms)), SKIP = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'scroll']; let over = false, late = 0;
+    const end = e => { if (over || (e?.type === 'scroll' && scrollY < 40)) return; over = true; clearTimeout(late); SKIP.forEach(e => removeEventListener(e, end)); root.classList.add('settle'); root.classList.remove('intro'); drop(); setTimeout(() => root.classList.remove('settle'), 1300); };
+    if (scrollY > 40) end(); else { SKIP.forEach(e => addEventListener(e, end, { passive: true })); lid.src = 'assets/img/hamza-wink.webp'; late = setTimeout(end, 3500);
+      Promise.all([pic.decode(), lid.decode(), document.fonts.ready]).then(async () => {
+        if (over) return; clearTimeout(late); const c = el('canvas'), x = c.getContext('2d'), X = 750, Y = 684, w = 210, h = 120; c.width = 1355; c.height = 1610; x.drawImage(pic, 0, 0); pic.replaceWith(c);
+        const eye = f => { x.clearRect(X, Y, w, h); f < 0 ? x.drawImage(pic, X, Y, w, h, X, Y, w, h) : x.drawImage(lid, 0, f * h, w, h, X, Y, w, h); };
+        await wait(750); for (const [f, ms] of [[0, 45], [1, 45], [2, 330], [1, 55], [0, 55]]) { eye(over ? -1 : f); if (over) return; await wait(ms); } eye(-1); await wait(380); end();
+      }).catch(() => end()); }
+  }
   const hit = () => {
     if (gone || !window.goat || still) return; gone = true; tell(['Oh no.', 'Oh non.']);
     window.goat.butt(() => {
       const ls = $$('i', big), H = innerHeight, x0 = innerWidth * .62, y0 = H * .4;
       ls.forEach(i => { const b = i.getBoundingClientRect(), dx = b.x + b.width / 2 - x0, dy = b.y + b.height / 2 - y0, d = Math.hypot(dx, dy) + 80, f = 900 / d, vx = dx / d * 520 * (.6 + f * .4) + (Math.random() - .5) * 160, vy = -260 - Math.random() * 380 * f, r = (Math.random() - .5) * 260, T = 1500, n = 24, k = []; for (let j = 0; j <= n; j++) { const t = j / n * 1.5; k.push({ transform: `translate(${vx * t * 1.6}px,${vy * t * 1.7 + 1250 * t * t}px) rotate(${r * t}deg)` }); } i.animate(k, { duration: T, easing: 'linear', fill: 'forwards' }); });
-      setTimeout(() => { $$('i', big).forEach((i, n) => { i.getAnimations().forEach(a => a.cancel()); i.animate([{ transform: 'translateY(-130vh) rotate(' + (Math.random() * 40 - 20) + 'deg)' }, { transform: 'none' }], { duration: 620, delay: n * 45, easing: 'cubic-bezier(.3,1.25,.5,1)', fill: 'backwards' }); }); tell(['Told you. I make it happen.', 'Je vous l’avais dit. I make it happen.']); setTimeout(() => { gone = false; }, 1200); }, 1900);
+      setTimeout(() => { drop(); tell(['Told you. I make it happen.', 'Je vous l’avais dit. I make it happen.']); setTimeout(() => { gone = false; }, 1200); }, 1900);
     });
   };
   $('#butt').addEventListener('click', hit); if (still) $('#butt').hidden = true;
