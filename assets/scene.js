@@ -55,14 +55,14 @@ const place = (g, sc, x, y, z, ry, s = 1) => { sc.add(g.root); g.root.visible = 
 const SETS = {
   /* sunrise: the head, then the ridiculous place it is standing on */
   head() {
-    const sc = new T.Scene(), R = random(41), a = []; cliff(a, .0, 0, 0, .40, .34, 9, R, { grow: .10, first: .16, sway: .1 }); cliff(a, 2.6, -3.1, -1.6, .8, .6, 7, R, { grow: .1 }); cliff(a, -3.4, -2.6, -2.4, 1, .7, 7, R, { grow: .12 }); still3(sc, a); const air = new Breath(sc);
+    const sc = new T.Scene(), R = random(41), a = []; cliff(a, .0, 0, 0, .40, .34, 9, R, { grow: .10, first: .16, sway: .1 }); cliff(a, 2.6, -3.1, -1.6, .8, .6, 7, R, { grow: .1 }); still3(sc, a); const air = new Breath(sc);
     return { sc, rest: 0, draw(t) {
       const z = seg(t, .04, .82), p = idle(stand({ feet: { fL: [-.13, 0, 0], fR: [-.19, 0, 0], hL: [.13, 0, 0], hR: [.20, 0, 0] }, y: -.012, spine: -.02 }));
       const low = 1 - z; p.neck -= .30 * low; p.neck2 -= .16 * low; p.head -= .02 * low; p.ear += .55 * low; p.jaw *= 1 - low; look(p, 1, mix(1, .5, z), mix(-.06, -.3, z)); let push = 0;
       if (butt >= 0) { const b = butt, back = seg(b, 0, .30) * (1 - seg(b, .34, .44)), hit = seg(b, .32, .44) * (1 - seg(b, .55, 1)); p.neck += back * .34 - hit * .16; p.neck2 += back * .16 - hit * .20; p.head += back * .25 - hit * .66; p.x += -back * .07 + hit * .07; p.yaw = mix(p.yaw, .15, Math.max(back, hit)); push = hit; p.ear += hit * .8; }
       const rise = still ? 0 : 1 - ease(clamp((time - born) / 1.5)); place(G, sc, 0, -rise * .8 * (1 - z), 0, mix(-1.02, -.12, z)); G.pose(p); G.blink(blink(1)); G.ego(egoNow); air.from(G, still ? 0 : .38 * (1 - z * .6));
       const big = Math.max(0, egoNow - .5); frame([mix(.36, .05, z) - push * .03, mix(1.20 + big * .10, .35, z), mix(.55, 0, z)], mix(1.16 + big * .35, 5, z), mix((wide ? 1.96 : 1.32) + big * .35, 4.4, z), null, 0, 0, 0);
-      if (wide) cam.setViewOffset(W, HH, -mix(.225, .2, z) * W, mix(.03, 0, z) * HH, W, HH); else cam.setViewOffset(W, HH, 0, mix(.125, .13, z) * HH, W, HH);
+      if (wide) cam.setViewOffset(W, HH, -mix(.225, .2, z) * W, mix(.03, 0, z) * HH, W, HH); else cam.setViewOffset(W, HH, -.24 * z * W, mix(.125, .10, z) * HH, W, HH);
     } };
   },
   /* the same stones, as a pile and as a pyramid */

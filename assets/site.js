@@ -29,7 +29,7 @@ function glide(e, to, fmt, ms = 420) { const from = e.v ?? to, t0 = performance.
 const seen = new IntersectionObserver(l => l.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); $$('[data-to]', e.target).forEach(d => { d.v = 0; glide(d, +d.dataset.to, v => Math.round(v), 1100); }); }), { threshold: .3 }); $$('.nums').forEach(n => seen.observe(n));
 
 /* ---------- pinned sections: scrolling plays the set and moves through the steps ---------- */
-const pins = $$('.pin').map(e => ({ e, items: $$('.run li', e), at: (e.dataset.at || '').split(',').filter(Boolean).map(Number), k: -1 })), flat = () => still || root.classList.contains('no3d'), big = $('#big'), low = $('.hero .low');
+const pins = $$('.pin').map(e => ({ e, items: $$('.run li', e), at: (e.dataset.at || '').split(',').filter(Boolean).map(Number), k: -1 })), flat = () => still || root.classList.contains('no3d'), big = $('#big'), me = $('#me'), low = $('.hero .low');
 pins.forEach(p => { if (p.e.dataset.up != null) p.items.reverse(); p.items.forEach((li, i) => $('button', li).addEventListener('click', () => { if (flat()) return; const b = p.e.getBoundingClientRect(), a = i ? p.at[i - 1] : 0, z = p.at[i] ?? 1; scrollTo({ top: scrollY + b.top + (b.height - innerHeight) * (a + (z - a) * .6), behavior: 'smooth' }); })); });
 /* the climb goes from Rabat, at sea level, to the top of Toubkal */
 const alt = $('.alt'), stages = $$('[data-stage]'), TOP = 4167; let due = false, bar = '';
@@ -37,7 +37,7 @@ function tint() { $('.nav').classList.toggle('over', $$('.card>*,.solid,.band').
 function track() {
   due = false; const vh = innerHeight;
   for (const p of pins) { const b = p.e.getBoundingClientRect(); if (!b.height) continue; const q = flat() ? 0 : clamp(-b.top / Math.max(1, b.height - vh), 0, 1);
-    if (p.e.classList.contains('hero')) { if (p.q !== q) { p.q = q; low.style.setProperty('--p', q); low.inert = q > .22; } big.style.transform = flat() ? `translateY(${b.top}px)` : `translateY(${-q * 85}vh)`; big.style.visibility = q >= 1 || b.bottom < 0 ? 'hidden' : ''; continue; }
+    if (p.e.classList.contains('hero')) { if (p.q !== q) { p.q = q; p.e.style.setProperty('--p', q); low.inert = q > .22; } big.style.transform = flat() ? `translateY(${b.top}px)` : `translateY(${-q * 85}vh)`; big.style.visibility = q >= 1 || b.bottom < 0 ? 'hidden' : ''; me.style.setProperty('--p', clamp((q - .08) / .5, 0, 1)); me.style.transform = flat() ? '' : `translateY(${Math.min(0, b.bottom - vh)}px)`; me.style.visibility = b.bottom < 0 ? 'hidden' : ''; continue; }
     let k = p.at.findIndex(a => q < a); if (k < 0) k = p.at.length; if (k !== p.k) { p.k = k; p.e.dataset.step = k; p.items.forEach((li, i) => { li.classList.toggle('now', i === k); li.classList.toggle('past', i < k); if (i === k) $('button', li).setAttribute('aria-current', 'step'); else $('button', li).removeAttribute('aria-current'); }); } }
   if (alt) { const q = clamp(scrollY / Math.max(1, root.scrollHeight - vh), 0, 1); alt.style.setProperty('--q', q); $('b', alt).textContent = Math.round(q * TOP).toLocaleString(fr() ? 'fr-FR' : 'en-GB') + ' m'; }
   tint();
