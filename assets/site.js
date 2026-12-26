@@ -241,8 +241,8 @@ if (big) {
     big.textContent = ''; words.forEach(w => { const l = el('span', 'l'); [...w].forEach(c => l.append(el('i', '', c === ' ' ? '\u00a0' : c))); big.append(l); }); fit();
   }
   /* every line is as wide as the page */
-  function fit() { const w = innerWidth, h = innerHeight, room = w > 900 ? h - Math.max(20, h * .045) - low.offsetHeight - big.offsetTop - 14 : h * .40, ls = $$('.l', big); let sum = 0; const s = ls.map(l => { l.style.fontSize = '100px'; const k = Math.min((w - 2 * Math.max(12, w * .022)) / l.getBoundingClientRect().width, 6); sum += k * 84; return k; }), q = Math.min(1, Math.max(120, room) / sum); ls.forEach((l, i) => { l.style.fontSize = s[i] * 100 * q + 'px'; }); }
-  addEventListener('resize', fit); onLang.push(fit); document.fonts.load('60px "Dela Gothic One"', 'IMAKETHPN').finally(() => write(WORDS[now]));
+  function fit() { const w = innerWidth, h = innerHeight, room = w > 900 ? h - Math.max(20, h * .045) - low.offsetHeight - big.offsetTop - 26 : h * .40, ls = $$('.l', big); let sum = 0; const s = ls.map(l => { l.style.fontSize = '100px'; const k = Math.min((w - 2 * Math.max(12, w * .022)) / l.getBoundingClientRect().width, 6); sum += k * 84; return k; }), q = Math.min(1, Math.max(120, room) / sum); ls.forEach((l, i) => { l.style.fontSize = s[i] * 100 * q + 'px'; }); }
+  addEventListener('resize', fit); new ResizeObserver(fit).observe(low); document.fonts.load('60px "Dela Gothic One"', 'IMAKETHPN').finally(() => write(WORDS[now]));
   const dial = $('#ego'), line = $('.say'), LINES = { low: ['Fine. I’ll behave.', 'D’accord. Je me tiens bien.'], mid: ['This is the accurate setting.', 'C’est le réglage exact.'], max: ['You turned the dial, not me.', 'C’est vous qui avez tourné le bouton.'] }; let said = null;
   const tell = p => { said = p; line.textContent = p ? say(...p) : ''; }; onLang.push(() => tell(said));
   dial.addEventListener('input', () => { const v = dial.value / 100; window.goat?.ego(v); const k = v < .22 ? 'low' : v > .8 ? 'max' : 'mid'; dial.setAttribute('aria-valuetext', say(...LINES[k])); if (k !== now) { now = k; write(WORDS[k]); } tell(LINES[k]); });
